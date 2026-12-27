@@ -1,0 +1,6 @@
+{
+  "name": "بطل جدول الضرب",
+  "description": "لعبة تعليمية كرتونية ممتعة لتعلم جدول الضرب من 1 إلى 12 للأطفال العرب مع تحديات وألعاب ومكافآت.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

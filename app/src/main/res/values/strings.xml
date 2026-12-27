@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">بطل جدول الضرب</string>
+    <string name="app_subtitle">تحدي الأبطال</string>
+    <string name="play_now">العب الآن</string>
+    <string name="tables_title">الجداول</string>
+    <string name="battle_mode">وضع المعركة</string>
+    <string name="speed_challenge">تحدي السرعة</string>
+    <string name="learn_mode">وضع التعلم</string>
+    <string name="leaderboard">لوحة الصدارة</string>
+    <string name="lucky_wheel">عجلة الحظ</string>
+    <string name="table_cards">بطاقات الجداول</string>
+    <string name="parents_report">تقرير الآباء</string>
+    <string name="characters">الشخصيات</string>
+    <string name="challenge_friend">تحدي صديقك</string>
+    <string name="privacy_policy">سياسة الخصوصية</string>
+    <string name="about_us">من نحن</string>
+    <string name="contact_us">اتصل بنا</string>
+    <string name="back">رجوع</string>
+</resources>

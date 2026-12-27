@@ -1,0 +1,41 @@
+# Gradle & Android Build Artifacts
+*.iml
+.gradle/
+.kotlin/
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+.build-outputs/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE & OS Files
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+Thumbs.db
+
+# Node / Web Tooling
+node_modules/
+dist/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.log
+
+# Local Environment & Signing Secrets (keep .env.example and debug.keystore.base64 tracked)
+local.properties
+/local.properties
+.env
+.env.local
+.env.*.local
+debug.keystore
+*.jks

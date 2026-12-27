@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0288D1" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>بطل جدول الضرب - تحدي الأبطال</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <style>
+    :root {
+      --sky-top: #81d4fa;
+      --sky-mid: #b3e5fc;
+      --sky-bot: #e1f5fe;
+      --blue: #0288d1;
+      --blue-dark: #01579b;
+      --yellow: #ffd600;
+      --yellow-dark: #f9a825;
+      --orange: #ff7043;
+      --orange-dark: #d84315;
+      --green: #2ec46c;
+      --green-dark: #1b8a49;
+      --purple: #7e57c2;
+      --purple-dark: #512da8;
+      --red: #ef5350;
+      --navy: #102a43;
+      --slate: #486581;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 50%, var(--sky-bot) 100%);
+      color: var(--navy);
+    }
+
+    /* Animated Cartoon Sky */
+    .sky-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .cloud {
+      position: absolute;
+      background: rgba(255,255,255,0.75);
+      border-radius: 999px;
+      height: 38px;
+      width: 110px;
+      animation: drift 26s linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: rgba(255,255,255,0.8);
+      border-radius: 50%;
+    }
+    .cloud::before { width: 52px; height: 52px; top: -24px; right: 16px; }
+    .cloud::after { width: 38px; height: 38px; top: -16px; left: 18px; }
+    .cloud.c1 { top: 8%; animation-duration: 24s; }
+    .cloud.c2 { top: 22%; animation-duration: 32s; animation-delay: -10s; transform: scale(0.8); }
+    .cloud.c3 { top: 75%; animation-duration: 28s; animation-delay: -18s; transform: scale(0.85); }
+
+    @keyframes drift {
+      from { transform: translateX(115vw); }
+      to { transform: translateX(-140px); }
+    }
+
+    #app {
+      position: relative;
+      z-index: 1;
+      height: 100dvh;
+      max-width: 620px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top, 8px) 12px env(safe-area-inset-bottom, 8px);
+    }
+
+    /* Top HUD */
+    .hud {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 4px 2px 6px;
+      flex-shrink: 0;
+    }
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+    .hud-stats-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .hud-group { display: flex; align-items: center; gap: 8px; }
+    .avatar-btn {
+      width: 42px; height: 42px; border-radius: 50%; border: 2.5px solid var(--yellow);
+      background: var(--white); display: flex; align-items: center; justify-content: center;
+      font-size: 22px; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.12); padding: 0;
+      flex-shrink: 0;
+    }
+    .hud-char-label {
+      background: rgba(255,255,255,0.92); border-radius: 999px; padding: 5px 12px;
+      font-weight: 800; font-size: clamp(14px, 3.6vw, 16px); color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .icon-circle {
+      width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--white);
+      color: var(--blue-dark); font-size: 20px; font-weight: 900; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12); flex-shrink: 0;
+    }
+    .stat-pill {
+      flex: 1;
+      background: var(--white); border-radius: 999px; padding: 5px 10px;
+      font-weight: 900; font-size: clamp(19px, 5vw, 22px);
+      font-variant-numeric: tabular-nums;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 42px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.09); border: 2px solid rgba(2,136,209,0.22);
+      color: var(--navy);
+    }
+    .num-strong {
+      font-variant-numeric: tabular-nums;
+      font-weight: 900;
+    }
+
+    .screen {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 2px 2px max(42px, calc(env(safe-area-inset-bottom, 16px) + 28px));
+    }
+    .screen > * {
+      flex-shrink: 0;
+    }
+    .screen::-webkit-scrollbar { width: 0; }
+
+    .card {
+      background: var(--white);
+      border-radius: 22px;
+      padding: 12px 14px;
+      font-size: clamp(16px, 4vw, 18px);
+      line-height: 1.5;
+      box-shadow: 0 6px 14px rgba(16,42,67,0.08);
+    }
+
+    .btn-3d {
+      border: none;
+      border-radius: 20px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: clamp(17px, 4.4vw, 21px);
+      line-height: 1.25;
+      color: var(--white);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 54px;
+      transition: transform 0.08s ease;
+    }
+    .btn-3d:active { transform: translateY(3px); }
+    .btn-green { background: var(--green); box-shadow: 0 5px 0 var(--green-dark); }
+    .btn-blue { background: var(--blue); box-shadow: 0 5px 0 var(--blue-dark); }
+    .btn-orange { background: var(--orange); box-shadow: 0 5px 0 var(--orange-dark); }
+    .btn-purple { background: var(--purple); box-shadow: 0 5px 0 var(--purple-dark); }
+    .btn-yellow { background: var(--yellow); color: var(--navy); box-shadow: 0 5px 0 var(--yellow-dark); }
+    .btn-disabled { background: #b0bec5; box-shadow: 0 4px 0 #78909c; cursor: not-allowed; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .tile-btn {
+      background: var(--white);
+      border: 2px solid rgba(2,136,209,0.22);
+      border-radius: 20px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      text-align: right;
+      min-height: 88px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+      font-family: inherit;
+    }
+    .tile-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+    }
+    .tile-icon {
+      width: 34px; height: 34px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 19px; flex-shrink: 0;
+    }
+    .tile-title {
+      font-weight: 900;
+      font-size: clamp(16px, 4.1vw, 19px);
+      line-height: 1.2;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tile-metric {
+      width: 100%;
+      text-align: center;
+      border-radius: 12px;
+      padding: 4px 8px;
+      font-weight: 900;
+      font-size: clamp(15px, 4vw, 18px);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+    .tile-sub {
+      font-size: clamp(14px, 3.6vw, 16px);
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--slate);
+    }
+
+    /* Gameplay Stage */
+    .equation-box {
+      background: var(--white);
+      border: 3px solid #81d4fa;
+      border-radius: 26px;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 8px 18px rgba(2,136,209,0.12);
+    }
+    .equation-box.golden {
+      background: linear-gradient(135deg, #fff8e1, #ffecb3);
+      border-color: #ffca28;
+    }
+    .equation-text {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-size: clamp(50px, 14vw, 72px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+
+    .timer-wrap {
+      display: flex; align-items: center; gap: 10px;
+      font-size: clamp(20px, 5vw, 24px); font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-track {
+      flex: 1; height: 15px; background: rgba(255,255,255,0.8);
+      border-radius: 999px; overflow: hidden;
+    }
+    .timer-fill { height: 100%; background: var(--green); border-radius: 999px; transition: width 0.3s linear; }
+
+    .answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .answer-btn {
+      min-height: 88px;
+      font-size: clamp(32px, 8vw, 40px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Balloon Pop Mode */
+    .balloon-stage {
+      background: rgba(255,255,255,0.48);
+      border: 2px solid var(--white);
+      border-radius: 24px;
+      padding: 16px 8px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      min-height: 190px;
+    }
+    .balloon-wrap {
+      display: flex; flex-direction: column; align-items: center; cursor: pointer;
+      animation: bob 2.2s ease-in-out infinite alternate;
+    }
+    .balloon-wrap:nth-child(even) { animation-direction: alternate-reverse; }
+    @keyframes bob { from { transform: translateY(-7px); } to { transform: translateY(9px); } }
+    .balloon-body {
+      width: 78px; height: 96px; border-radius: 50% 50% 46% 46%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: clamp(28px, 6.8vw, 34px); font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      border: 2.5px solid rgba(255,255,255,0.75);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.14);
+    }
+    .balloon-string { width: 2px; height: 24px; background: #607d8b; }
+
+    /* Car Race Mode */
+    .race-track {
+      background: #455a64; border-radius: 14px; height: 44px; position: relative;
+      display: flex; align-items: center; padding: 0 10px; overflow: hidden;
+    }
+    .race-car {
+      position: absolute; font-size: 28px; transition: left 0.35s ease;
+    }
+    .race-flag { position: absolute; right: 10px; font-size: 24px; }
+
+    /* Tower Mode */
+    .tower-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .tower-stack {
+      width: 96px; height: 74px; border-bottom: 6px solid var(--green);
+      display: flex; flex-direction: column-reverse; align-items: center; gap: 2px;
+      overflow: hidden;
+    }
+    .brick { width: 72px; height: 7px; border-radius: 3px; }
+
+    .footer {
+      background: rgba(255,255,255,0.9);
+      border-radius: 18px;
+      padding: 12px 10px;
+      display: flex;
+      justify-content: space-evenly;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: auto;
+    }
+    .footer button {
+      background: none; border: none; color: var(--blue-dark);
+      font-family: inherit; font-weight: 900; font-size: clamp(14px, 3.6vw, 16px);
+      cursor: pointer; min-height: 44px; padding: 4px 8px;
+    }
+
+    .badge {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      font-size: clamp(14px, 3.6vw, 16px); font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-bar {
+      width: 100%; height: 12px; background: #d6eef8; border: 1px solid rgba(2,136,209,0.28); border-radius: 999px; overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--orange); border-radius: 999px; }
+
+    .feedback-banner {
+      border-radius: 18px; padding: 12px 14px; color: #fff; font-weight: 900;
+      font-size: clamp(18px, 4.6vw, 20px); text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(16,42,67,0.55); z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-card {
+      background: var(--white); border-radius: 26px; padding: 22px; max-width: 420px; width: 100%;
+      text-align: center; box-shadow: 0 12px 28px rgba(0,0,0,0.22);
+    }
+
+    #confetti-canvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 40;
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-decor">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+  </div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div id="app">
+    <div class="hud" id="hud"></div>
+    <div class="screen" id="screen"></div>
+  </div>
+
+  <div id="modal-root"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'math_hero_arab_v1';
+      // هنا ضع رابط التطبيق الحقيقي لاحقاً عند النشر (اتركه فارغاً الآن لعدم وضع أي رابط وهمي)
+      const APP_SHARE_LINK = '';
+
+      const CHARACTERS = [
+        { id: 'star_hero', name: 'بطل النجوم', emoji: '🌟', stars: 0 },
+        { id: 'dino', name: 'ديناصور خارق', emoji: '🦖', stars: 50 },
+        { id: 'robot', name: 'روبوت الفضاء', emoji: '🤖', stars: 100 },
+        { id: 'unicorn', name: 'يونيكورن السحري', emoji: '🦄', stars: 150 },
+        { id: 'soccer', name: 'نجم كرة القدم', emoji: '⚽', stars: 200 }
+      ];
+
+      const TABLE_THRESHOLDS = {
+        1: 0, 2: 0, 3: 20, 4: 45, 5: 75, 6: 110,
+        7: 150, 8: 200, 9: 260, 10: 330, 11: 410, 12: 500
+      };
+
+      const VISUAL_MODES = ['multiple', 'balloon', 'race', 'tower'];
+      const MODE_LABELS = {
+        mixed: 'مفاجأة الأبطال',
+        multiple: 'اختر الإجابة',
+        balloon: 'فرقع البالون',
+        race: 'سباق السيارات',
+        tower: 'ابنِ البرج',
+        speed: 'تحدي السرعة',
+        battle: 'وضع المعركة'
+      };
+
+      function todayDay() {
+        return Math.floor(Date.now() / 86400000);
+      }
+
+      function defaultState() {
+        return {
+          stars: 0,
+          coins: 0,
+          bonusHearts: 0,
+          selectedChar: 'star_hero',
+          extraChars: [],
+          manualTables: [],
+          totalAnswered: 0,
+          dailyCount: 0,
+          dailyClaimed: false,
+          lastDailyDay: todayDay(),
+          lastVisitDay: todayDay(),
+          comebackPending: false,
+          lastWheelDay: 0,
+          playSeconds: 0,
+          speedBest: 0,
+          battleWins: 0,
+          soundOn: true,
+          tableStats: {}
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = Object.assign(defaultState(), JSON.parse(raw));
+          const today = todayDay();
+          if (parsed.lastDailyDay !== today) {
+            parsed.dailyCount = 0;
+            parsed.dailyClaimed = false;
+            parsed.lastDailyDay = today;
+          }
+          if (parsed.lastVisitDay && (today - parsed.lastVisitDay) >= 2) {
+            parsed.comebackPending = true;
+          }
+          parsed.lastVisitDay = today;
+          return parsed;
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+      saveState();
+
+      // Offline Web Audio Chimes + Arabic Speech
+      let audioCtx = null;
+      function playNotes(freqs, dur = 0.09) {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const now = audioCtx.currentTime;
+          freqs.forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = f;
+            gain.gain.setValueAtTime(0.18, now + idx * dur);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + (idx + 1) * dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * dur);
+            osc.stop(now + (idx + 1) * dur + 0.02);
+          });
+        } catch (e) {}
+      }
+
+      const ONES = {
+        0:'صفر',1:'واحد',2:'اثنان',3:'ثلاثة',4:'أربعة',5:'خمسة',6:'ستة',7:'سبعة',8:'ثمانية',9:'تسعة',
+        10:'عشرة',11:'أحد عشر',12:'اثنا عشر',13:'ثلاثة عشر',14:'أربعة عشر',15:'خمسة عشر',
+        16:'ستة عشر',17:'سبعة عشر',18:'ثمانية عشر',19:'تسعة عشر'
+      };
+      const TENS = {20:'عشرين',30:'ثلاثين',40:'أربعين',50:'خمسين',60:'ستين',70:'سبعين',80:'ثمانين',90:'تسعين'};
+      function numToAr(n) {
+        if (n <= 19) return ONES[n] || String(n);
+        if (n < 100) {
+          const t = Math.floor(n / 10) * 10;
+          const u = n % 10;
+          return u === 0 ? TENS[t] : `${ONES[u]} و${TENS[t]}`;
+        }
+        if (n === 100) return 'مئة';
+        return `مئة و${numToAr(n - 100)}`;
+      }
+      function speakArabic(text) {
+        if (!state.soundOn || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ar-SA';
+          u.rate = 0.95;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      // Confetti Canvas
+      function launchConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#ffd600','#ff7043','#2ec46c','#29b6f6','#ab47bc','#ef5350'];
+        const pieces = Array.from({ length: 40 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 60,
+          vy: 3 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 4,
+          size: 7 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+        let frame = 0;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.65);
+          });
+          frame++;
+          if (frame < 55) requestAnimationFrame(tick);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function getLevel(stars) {
+        if (stars >= 2000) return 'أسطورة الرياضيات';
+        if (stars >= 1000) return 'ملك جدول الضرب';
+        if (stars >= 500) return 'عبقري الرياضيات';
+        if (stars >= 100) return 'مستكشف الرياضيات';
+        return 'بطل مبتدئ';
+      }
+
+      function isTableUnlocked(t) {
+        return t <= 2 || state.stars >= TABLE_THRESHOLDS[t] || state.manualTables.includes(t);
+      }
+
+      function isCharUnlocked(c) {
+        return state.stars >= c.stars || state.extraChars.includes(c.id);
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildQuestion(t, m, isGolden, visualMode) {
+        const ans = t * m;
+        const set = new Set();
+        const candidates = shuffle([
+          t * (m + 1), t * Math.max(1, m - 1),
+          (t + 1) * m, Math.max(1, t - 1) * m,
+          ans + 2, ans - 2, ans + 4, ans + 10, Math.max(1, ans - 10), ans + 1
+        ]);
+        for (const c of candidates) {
+          if (c > 0 && c !== ans) set.add(c);
+          if (set.size === 3) break;
+        }
+        while (set.size < 3) {
+          const r = Math.max(1, ans + Math.floor(Math.random() * 14) - 7);
+          if (r !== ans) set.add(r);
+        }
+        return { t, m, ans, options: shuffle([...set, ans]), isGolden, visualMode };
+      }
+
+      function generateRoundQuestions(tableNum, mode) {
+        const unlocked = [];
+        for (let i = 1; i <= 12; i++) if (isTableUnlocked(i)) unlocked.push(i);
+        const pickMode = (idx) => (mode === 'mixed' || mode === 'speed' || mode === 'battle')
+          ? VISUAL_MODES[idx % 4] : mode;
+
+        if (tableNum !== null) {
+          return shuffle([1,2,3,4,5,6,7,8,9,10,11,12]).map((m, idx) =>
+            buildQuestion(tableNum, m, ((state.totalAnswered + idx + 1) % 5 === 0), pickMode(idx))
+          );
+        }
+        const pairs = [];
+        unlocked.forEach(t => {
+          for (let m = 1; m <= 12; m++) pairs.push([t, m]);
+        });
+        const count = mode === 'speed' ? 40 : (mode === 'battle' ? 10 : 12);
+        const deck = [];
+        while (deck.length < count) {
+          shuffle(pairs).forEach(p => { if (deck.length < count) deck.push(p); });
+        }
+        return deck.map(([t, m], idx) =>
+          buildQuestion(t, m, ((state.totalAnswered + idx + 1) % 5 === 0), pickMode(idx))
+        );
+      }
+
+      // Navigation & Back History
+      let route = 'home';
+      const historyStack = [];
+      let selectedTableMode = 'mixed';
+      let learnTable = 1;
+      let deferredInstallPrompt = null;
+      let activeRound = null;
+      let roundTimer = null;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        render();
+      });
+
+      function go(nextRoute, pushHistory = true) {
+        if (pushHistory && route !== nextRoute) {
+          historyStack.push(route);
+          try { window.history.pushState({ route: nextRoute }, ''); } catch (e) {}
+        }
+        route = nextRoute;
+        render();
+      }
+
+      function goBack() {
+        if (route === 'play' && roundTimer) {
+          clearInterval(roundTimer);
+          roundTimer = null;
+          activeRound = null;
+        }
+        if (historyStack.length > 0) {
+          route = historyStack.pop();
+        } else {
+          route = 'home';
+        }
+        render();
+      }
+
+      window.addEventListener('popstate', () => {
+        if (route !== 'home') goBack();
+      });
+
+      function startRound(tableNum, mode) {
+        if (roundTimer) clearInterval(roundTimer);
+        const questions = generateRoundQuestions(tableNum, mode);
+        const hearts = state.bonusHearts > 0 ? 4 : 3;
+        if (state.bonusHearts > 0) {
+          state.bonusHearts = Math.max(0, state.bonusHearts - 1);
+          saveState();
+        }
+        const maxTime = mode === 'speed' ? 60 : 15;
+        activeRound = {
+          tableNum, mode, questions, idx: 0,
+          stars: 0, coins: 0, correct: 0,
+          hearts, streak: 0,
+          timeLeft: maxTime, maxTime,
+          qStart: Date.now(), locked: false,
+          feedback: null, rivalName: 'أحمد', rivalScore: 0,
+          carProgress: 0, towerBricks: 0, finished: false, victory: false
+        };
+        go('play');
+        let ticks = 0;
+        roundTimer = setInterval(() => {
+          if (!activeRound || activeRound.finished) {
+            clearInterval(roundTimer);
+            return;
+          }
+          ticks++;
+          state.playSeconds += 1;
+          saveState();
+
+          if (activeRound.mode === 'battle' && !activeRound.locked && ticks % 5 === 0 && Math.random() < 0.72) {
+            activeRound.rivalScore += 1;
+          }
+          if (activeRound.locked && activeRound.mode !== 'speed') {
+            render();
+            return;
+          }
+          activeRound.timeLeft -= 1;
+          if (activeRound.timeLeft <= 0) {
+            if (activeRound.mode === 'speed') {
+              finishRound(true);
+            } else {
+              activeRound.timeLeft = 0;
+              submitAnswer(null, true);
+            }
+          } else {
+            render();
+          }
+        }, 1000);
+      }
+
+      function submitAnswer(opt, timedOut = false) {
+        if (!activeRound || activeRound.finished || activeRound.locked) return;
+        activeRound.locked = true;
+        const q = activeRound.questions[activeRound.idx];
+        const elapsed = Date.now() - activeRound.qStart;
+        const ok = !timedOut && opt === q.ans;
+
+        if (ok) {
+          activeRound.streak += 1;
+          activeRound.correct += 1;
+          activeRound.carProgress += 1;
+          activeRound.towerBricks += 1;
+          const lightning = elapsed < 5000;
+          const mult = (activeRound.streak >= 3 ? 2 : 1) * (q.isGolden ? 3 : 1);
+          const earned = (10 + (lightning ? 20 : 0)) * mult;
+          activeRound.stars += earned;
+          activeRound.coins += 10;
+          if (activeRound.mode === 'speed') activeRound.timeLeft = Math.min(90, activeRound.timeLeft + 3);
+          state.stars += earned;
+          state.coins += 10;
+          activeRound.feedback = {
+            ok: true,
+            text: `${lightning ? '⚡ إجابة صاعقة! ' : '🎉 أحسنت! رائع! '}+${earned} ⭐` + (activeRound.mode === 'speed' ? ' (+٣ ثوانٍ)' : '')
+          };
+          playNotes(q.isGolden ? [523,659,784,1046] : [523,659,784]);
+          speakArabic(lightning ? 'إجابة صاعقة! أحسنت!' : 'أحسنت! رائع!');
+          launchConfetti();
+        } else {
+          activeRound.streak = 0;
+          if (activeRound.mode !== 'speed') activeRound.hearts = Math.max(0, activeRound.hearts - 1);
+          activeRound.feedback = {
+            ok: false,
+            text: timedOut ? `⏰ انتهى الوقت! الإجابة الصحيحة ${q.ans}` : `الإجابة الصحيحة هي ${q.ans}`
+          };
+          playNotes([300, 220]);
+        }
+
+        // Update stats + daily goal
+        const prevStat = state.tableStats[q.t] || { attempts: 0, correct: 0, card: false };
+        prevStat.attempts += 1;
+        if (ok) prevStat.correct += 1;
+        state.tableStats[q.t] = prevStat;
+        state.totalAnswered += 1;
+        state.dailyCount += 1;
+        if (state.dailyCount >= 10 && !state.dailyClaimed) {
+          state.dailyClaimed = true;
+          state.stars += 50;
+          state.coins += 50;
+        }
+        saveState();
+        render();
+
+        setTimeout(() => {
+          if (!activeRound || activeRound.finished) return;
+          if (activeRound.hearts <= 0) {
+            finishRound(false);
+            return;
+          }
+          if (activeRound.idx + 1 >= activeRound.questions.length) {
+            const win = activeRound.mode === 'battle' ? activeRound.correct >= activeRound.rivalScore : true;
+            finishRound(win);
+          } else {
+            activeRound.idx += 1;
+            activeRound.locked = false;
+            activeRound.feedback = null;
+            activeRound.qStart = Date.now();
+            if (activeRound.mode !== 'speed') activeRound.timeLeft = 15;
+            render();
+          }
+        }, 900);
+      }
+
+      function finishRound(victory) {
+        if (roundTimer) { clearInterval(roundTimer); roundTimer = null; }
+        if (!activeRound) return;
+        activeRound.finished = true;
+        activeRound.victory = victory;
+        if (victory) {
+          playNotes([523,659,784,1046,1318]);
+          launchConfetti();
+          if (activeRound.tableNum !== null && activeRound.hearts > 0) {
+            const st = state.tableStats[activeRound.tableNum] || { attempts: 0, correct: 0, card: false };
+            st.card = true;
+            state.tableStats[activeRound.tableNum] = st;
+          }
+          if (activeRound.mode === 'battle') {
+            state.battleWins += 1;
+            state.stars += 30;
+            activeRound.stars += 30;
+          }
+        }
+        if (activeRound.mode === 'speed') {
+          state.speedBest = Math.max(state.speedBest, activeRound.correct);
+        }
+        saveState();
+        render();
+      }
+
+      function showModal(title, body, btnText, onConfirm) {
+        const root = document.getElementById('modal-root');
+        root.innerHTML = `
+          <div class="modal-backdrop">
+            <div class="modal-card">
+              <h2 style="margin-top:0">${title}</h2>
+              <p style="font-size:16px; line-height:1.6">${body}</p>
+              <button class="btn-3d btn-green" style="width:100%" id="modal-ok">${btnText}</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('modal-ok').onclick = () => {
+          root.innerHTML = '';
+          if (onConfirm) onConfirm();
+        };
+      }
+
+      function shareWithNativeOrCopy(title, text) {
+        if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+        if (navigator.share) navigator.share({ title, text }).catch(() => {});
+        showModal(title, text, 'حسناً');
+      }
+
+      function shareChallenge() {
+        const cards = Object.keys(state.tableStats).filter(k => state.tableStats[k].card);
+        const bestTable = cards.length ? cards[cards.length - 1] : 2;
+        const linkPart = APP_SHARE_LINK ? `\n${APP_SHARE_LINK}` : '';
+        const txt = `أنا جبت ${state.stars} نجمة في بطل جدول الضرب، وحفظت جدول ${bestTable}، هل تقدر تهزمني؟${linkPart}`;
+        shareWithNativeOrCopy('تحدي صديقك 🚀', txt);
+      }
+
+      function shareApp() {
+        const linkPart = APP_SHARE_LINK ? `\n${APP_SHARE_LINK}` : '';
+        const txt = `🌟 جرب لعبة «بطل جدول الضرب - تحدي الأبطال»! لعبة عربية مجانية وممتعة تساعد الأطفال على حفظ جدول الضرب بـ ٤ طرق لعب!${linkPart}`;
+        shareWithNativeOrCopy('مشاركة التطبيق 📣', txt);
+      }
+
+      function inviteFriend() {
+        const linkPart = APP_SHARE_LINK ? `\n${APP_SHARE_LINK}` : '';
+        const txt = `🎮 أدعوك للعب معي في «بطل جدول الضرب - تحدي الأبطال»! هيا نتنافس في حفظ الجداول وجمع النجوم!${linkPart}`;
+        shareWithNativeOrCopy('دعوة صديق 🤝', txt);
+      }
+
+      function copyAppLink() {
+        const txt = APP_SHARE_LINK || '🌟 لعبة بطل جدول الضرب - تحدي الأبطال (أضف رابط التطبيق الحقيقي داخل APP_SHARE_LINK عند النشر)';
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+        showModal('تم النسخ بنجاح 📋', txt, 'حسناً');
+      }
+
+      function shareRoundResult(round) {
+        const linkPart = APP_SHARE_LINK ? `\n${APP_SHARE_LINK}` : '';
+        const tbl = round.tableNum !== null ? `في جدول ${round.tableNum} ` : '';
+        const txt = `🏆 حققت نتيجة رائعة ${tbl}في «بطل جدول الضرب»! أجبت على ${round.correct} أسئلة صحيحة وكسبت +${round.stars} نجمة (مجموعي ${state.stars} نجمة - ${getLevel(state.stars)})!${linkPart}`;
+        shareWithNativeOrCopy('شارك نتيجتك 🏆', txt);
+      }
+
+      function renderHud() {
+        const char = CHARACTERS.find(c => c.id === state.selectedChar) || CHARACTERS[0];
+        const hud = document.getElementById('hud');
+        hud.innerHTML = `
+          <div class="hud-top-row">
+            <div class="hud-group">
+              ${route !== 'home' ? '<button class="icon-circle" id="btn-back" aria-label="رجوع">→</button>' : ''}
+              <button class="avatar-btn" id="btn-char" title="${char.name}">${char.emoji}</button>
+              <span class="hud-char-label">${char.name}</span>
+            </div>
+            <button class="icon-circle" id="btn-sound" aria-label="الصوت">${state.soundOn ? '🔊' : '🔇'}</button>
+          </div>
+          <div class="hud-stats-row">
+            ${route === 'play' && activeRound ? `<div class="stat-pill" style="background:#ffebee; border-color:rgba(239,83,80,0.45);">❤️ <span>${activeRound.hearts}</span></div>` : ''}
+            <div class="stat-pill" style="background:#fffde7; border-color:rgba(249,168,37,0.55);">⭐ <span>${state.stars}</span></div>
+            <div class="stat-pill" style="background:#fff3e0; border-color:rgba(255,112,67,0.5);">🪙 <span>${state.coins}</span></div>
+          </div>
+        `;
+        if (document.getElementById('btn-back')) document.getElementById('btn-back').onclick = goBack;
+        document.getElementById('btn-char').onclick = () => go('characters');
+        document.getElementById('btn-sound').onclick = () => { state.soundOn = !state.soundOn; saveState(); render(); };
+      }
+
+      function renderFooter() {
+        return `
+          <div class="footer">
+            <button data-nav="privacy">سياسة الخصوصية</button>
+            <span>•</span>
+            <button data-nav="about">من نحن</button>
+            <span>•</span>
+            <button data-nav="contact">اتصل بنا</button>
+          </div>
+        `;
+      }
+
+      function bindFooter() {
+        document.querySelectorAll('.footer button').forEach(btn => {
+          btn.onclick = () => go(btn.dataset.nav);
+        });
+      }
+
+      function render() {
+        renderHud();
+        const el = document.getElementById('screen');
+        const char = CHARACTERS.find(c => c.id === state.selectedChar) || CHARACTERS[0];
+        const cardsCount = Object.values(state.tableStats).filter(s => s.card).length;
+
+        if (state.comebackPending && route === 'home') {
+          showModal('اشتقنا ليك يا بطل! 🎁', 'اشتقنا ليك يا بطل! خد ١٠٠ نجمة هدية لتكمل مغامرتك!', 'استلم ١٠٠ نجمة', () => {
+            state.stars += 100;
+            state.comebackPending = false;
+            saveState();
+            render();
+          });
+        }
+
+        if (route === 'home') {
+          const dailyPct = Math.min(10, state.dailyCount) * 10;
+          const unlockedTablesCount = Array.from({ length: 12 }, (_, i) => i + 1).filter(isTableUnlocked).length;
+          el.innerHTML = `
+            <div class="card" style="display:flex; align-items:center; gap:12px; padding:10px 12px;">
+              <div style="font-size:38px; background:#fff8e1; border:2.5px solid #ffd600; border-radius:50%; width:60px; height:60px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${char.emoji}</div>
+              <div>
+                <div style="font-size:clamp(20px, 5.4vw, 24px); font-weight:900; color:var(--blue-dark); line-height:1.2;">بطل جدول الضرب</div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:4px;">
+                  <span class="badge" style="background:#fff3cd; padding:3px 10px; font-size:13px;">🏅 ${getLevel(state.stars)} ${cardsCount >= 12 ? '👑' : ''}</span>
+                  <span style="font-size:13px; font-weight:900; color:var(--green-dark);">مجاني 100%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:10px 14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:7px;">
+                <span style="font-weight:900; font-size:clamp(16px, 4.2vw, 18px); color:var(--navy);">🎯 هدف اليوم • 10 أسئلة</span>
+                <span class="num-strong" style="background:${state.dailyClaimed ? 'var(--green-dark)' : '#e1f5fe'}; color:${state.dailyClaimed ? '#fff' : 'var(--blue-dark)'}; border:1.5px solid ${state.dailyClaimed ? 'var(--green)' : 'var(--blue)'}; border-radius:12px; padding:4px 12px; font-size:clamp(17px, 4.5vw, 20px);">${state.dailyClaimed ? 'مكتمل ×2' : `${Math.min(10, state.dailyCount)} من 10`}</span>
+              </div>
+              <div class="progress-bar" style="height:10px;"><div class="progress-fill" style="width:${dailyPct}%"></div></div>
+            </div>
+
+            ${deferredInstallPrompt ? `<button class="btn-3d btn-yellow" id="btn-install" style="min-height:48px;">📲 ثبّت التطبيق الآن</button>` : ''}
+
+            <button class="btn-3d btn-green" id="btn-play" style="font-size:clamp(21px, 5.6vw, 25px); min-height:58px;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              <span>العب الآن</span>
+            </button>
+
+            <div class="grid-2">
+              <button class="tile-btn" id="nav-tables"><div class="tile-top"><div class="tile-icon" style="background:#e3f2fd">🧩</div><div class="tile-title">الجداول</div></div><div class="tile-metric" style="background:#e1f5fe; color:var(--blue-dark); border:1.5px solid rgba(2,136,209,0.35);">${unlockedTablesCount} من 12</div></button>
+              <button class="tile-btn" id="nav-battle"><div class="tile-top"><div class="tile-icon" style="background:#fff3e0">⚔️</div><div class="tile-title">وضع المعركة</div></div><div class="tile-metric" style="background:#fff3e0; color:var(--orange-dark); border:1.5px solid rgba(255,112,67,0.35);">تحدّ منافساً</div></button>
+              <button class="tile-btn" id="nav-speed"><div class="tile-top"><div class="tile-icon" style="background:#ffebee">⚡</div><div class="tile-title">تحدي السرعة</div></div><div class="tile-metric" style="background:#ffebee; color:#b71c1c; border:1.5px solid rgba(229,57,53,0.35);">60 ثانية</div></button>
+              <button class="tile-btn" id="nav-learn"><div class="tile-top"><div class="tile-icon" style="background:#e8f5e9">📖</div><div class="tile-title">وضع التعلم</div></div><div class="tile-metric" style="background:#e8f5e9; color:var(--green-dark); border:1.5px solid rgba(46,196,108,0.35);">نطق صوتي</div></button>
+              <button class="tile-btn" id="nav-wheel"><div class="tile-top"><div class="tile-icon" style="background:#f3e5f5">🎡</div><div class="tile-title">عجلة الحظ</div></div><div class="tile-metric" style="background:#f3e5f5; color:var(--purple-dark); border:1.5px solid rgba(126,87,194,0.35);">هدية يومية</div></button>
+              <button class="tile-btn" id="nav-leader"><div class="tile-top"><div class="tile-icon" style="background:#fffde7">🏆</div><div class="tile-title">لوحة الصدارة</div></div><div class="tile-metric" style="background:#fff8e1; color:var(--navy); border:1.5px solid rgba(249,168,37,0.45);">أفضل 10</div></button>
+              <button class="tile-btn" id="nav-cards"><div class="tile-top"><div class="tile-icon" style="background:#e0f2f1">🃏</div><div class="tile-title">بطاقات الجداول</div></div><div class="tile-metric" style="background:#e0f2f1; color:#004d40; border:1.5px solid rgba(0,137,123,0.35);">${cardsCount} من 12</div></button>
+              <button class="tile-btn" id="nav-chars"><div class="tile-top"><div class="tile-icon" style="background:#fce4ec">🎭</div><div class="tile-title">الشخصيات</div></div><div class="tile-metric" style="background:#fce4ec; color:#880e4f; border:1.5px solid rgba(216,27,96,0.35);">كل 50 ⭐</div></button>
+            </div>
+
+            <div class="grid-2">
+              <button class="btn-3d btn-orange" id="btn-share" style="min-height:54px;">📣 تحدي صديقك</button>
+              <button class="btn-3d btn-purple" id="nav-parents" style="min-height:54px;">👨‍👩‍👧 تقرير الآباء</button>
+            </div>
+            <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+              <b style="color:var(--blue-dark); font-size:clamp(18px, 4.6vw, 20px);">🔗 شارك اللعبة مع أصدقائك</b>
+              <div class="grid-2">
+                <button class="btn-3d btn-blue" id="btn-share-app">📤 شارك التطبيق</button>
+                <button class="btn-3d btn-green" id="btn-invite-friend">🤝 دعوة صديق</button>
+              </div>
+              <button class="btn-3d btn-yellow" id="btn-copy-link">📋 نسخ رابط التطبيق</button>
+            </div>
+            ${renderFooter()}
+          `;
+          if (document.getElementById('btn-install')) {
+            document.getElementById('btn-install').onclick = async () => {
+              deferredInstallPrompt.prompt();
+              await deferredInstallPrompt.userChoice;
+              deferredInstallPrompt = null;
+              render();
+            };
+          }
+          document.getElementById('btn-play').onclick = () => startRound(null, 'mixed');
+          document.getElementById('nav-tables').onclick = () => go('tables');
+          document.getElementById('nav-battle').onclick = () => startRound(null, 'battle');
+          document.getElementById('nav-speed').onclick = () => startRound(null, 'speed');
+          document.getElementById('nav-learn').onclick = () => go('learn');
+          document.getElementById('nav-wheel').onclick = () => go('wheel');
+          document.getElementById('nav-leader').onclick = () => go('leader');
+          document.getElementById('nav-cards').onclick = () => go('cards');
+          document.getElementById('nav-chars').onclick = () => go('characters');
+          document.getElementById('nav-parents').onclick = () => go('parents');
+          document.getElementById('btn-share').onclick = shareChallenge;
+          document.getElementById('btn-share-app').onclick = shareApp;
+          document.getElementById('btn-invite-friend').onclick = inviteFriend;
+          document.getElementById('btn-copy-link').onclick = copyAppLink;
+          bindFooter();
+        }
+        else if (route === 'tables') {
+          const modes = ['mixed', 'multiple', 'balloon', 'race', 'tower'];
+          el.innerHTML = `
+            <div class="card">
+              <div style="font-weight:900; font-size:clamp(21px, 5.4vw, 25px); color:var(--blue-dark); margin-bottom:10px;">اختر طريقة اللعب والجدول</div>
+              <div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;">
+                ${modes.map(m => `<button class="btn-3d ${selectedTableMode === m ? 'btn-orange' : 'btn-blue'}" style="min-height:48px; padding:8px 14px; font-size:16px; white-space:nowrap;" data-mode="${m}">${MODE_LABELS[m]}</button>`).join('')}
+              </div>
+            </div>
+            <div class="grid-3">
+              ${Array.from({ length: 12 }, (_, i) => i + 1).map(t => {
+                const open = isTableUnlocked(t);
+                const card = state.tableStats[t]?.card;
+                return `
+                  <div class="card" style="text-align:center; padding:12px 8px; opacity:${open ? 1 : 0.78}; cursor:${open ? 'pointer' : 'default'}" data-table="${t}">
+                    <div style="font-size:15px; font-weight:900; color:var(--navy)">جدول ${card ? '⭐' : (open ? '' : '🔒')}</div>
+                    <div class="num-strong" style="font-size:44px; line-height:1.2; color:var(--blue-dark); margin:4px 0;">${t}</div>
+                    ${open
+                      ? `<div class="badge" style="background:var(--green); color:#fff; font-size:15px;">العب</div>`
+                      : `<div class="badge num-strong" style="background:#eceff1; font-size:16px;">${TABLE_THRESHOLDS[t]} ⭐</div>`}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            ${renderFooter()}
+          `;
+          document.querySelectorAll('[data-mode]').forEach(b => {
+            b.onclick = () => { selectedTableMode = b.dataset.mode; render(); };
+          });
+          document.querySelectorAll('[data-table]').forEach(c => {
+            const t = Number(c.dataset.table);
+            if (isTableUnlocked(t)) c.onclick = () => startRound(t, selectedTableMode);
+          });
+          bindFooter();
+        }
+        else if (route === 'play' && activeRound) {
+          if (activeRound.finished) {
+            el.innerHTML = `
+              <div class="card" style="text-align:center; padding:22px;">
+                <div style="font-size:58px;">${activeRound.victory ? '🏆' : '💪'}</div>
+                <h2 style="margin:6px 0; font-size:clamp(24px, 6vw, 28px); font-weight:900;">${activeRound.victory ? 'أحسنت يا بطل!' : 'حاول مجدداً!'}</h2>
+                <div class="grid-3" style="margin:14px 0 6px;">
+                  <div class="card" style="background:#fff8e1; padding:12px 6px;"><div style="font-size:14px; font-weight:800;">⭐ النجوم</div><div class="num-strong" style="font-size:28px; color:var(--navy);">+${activeRound.stars}</div></div>
+                  <div class="card" style="background:#fff3e0; padding:12px 6px;"><div style="font-size:14px; font-weight:800;">🪙 العملات</div><div class="num-strong" style="font-size:28px; color:var(--navy);">+${activeRound.coins}</div></div>
+                  <div class="card" style="background:#e8f5e9; padding:12px 6px;"><div style="font-size:14px; font-weight:800;">✓ الصحيحة</div><div class="num-strong" style="font-size:28px; color:var(--navy);">${activeRound.correct}</div></div>
+                </div>
+                ${activeRound.victory && activeRound.tableNum !== null ? `<p style="color:var(--green-dark); font-weight:900; font-size:18px; margin-bottom:0;">🌟 أتممت جدول ${activeRound.tableNum} بنجاح!</p>` : ''}
+              </div>
+
+              <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+                <button class="btn-3d btn-orange" style="width:100%;" id="btn-share-result">🏆 شارك نتيجتك</button>
+                <button class="btn-3d btn-green" style="width:100%;" id="btn-again">🔄 العب مجدداً</button>
+                <button class="btn-3d btn-blue" style="width:100%;" id="btn-home">🏠 الرئيسية</button>
+              </div>
+            `;
+            document.getElementById('btn-share-result').onclick = () => shareRoundResult(activeRound);
+            document.getElementById('btn-again').onclick = () => startRound(activeRound.tableNum, activeRound.mode);
+            document.getElementById('btn-home').onclick = () => { activeRound = null; go('home', false); };
+            return;
+          }
+
+          const q = activeRound.questions[activeRound.idx];
+          const pct = Math.max(0, Math.min(100, (activeRound.timeLeft / activeRound.maxTime) * 100));
+          const timerColor = pct > 50 ? 'var(--green)' : (pct > 25 ? 'var(--orange)' : 'var(--red)');
+          const carPct = Math.min(82, (activeRound.carProgress / activeRound.questions.length) * 82);
+          const brickColors = ['#ff7043','#0288d1','#2ec46c','#7e57c2','#f9a825'];
+
+          el.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span class="badge" style="background:#fff; color:var(--blue-dark); font-size:16px;">${MODE_LABELS[q.visualMode]}</span>
+              ${activeRound.streak >= 3 ? `<span class="badge num-strong" style="background:#ffede0; color:var(--orange-dark); font-size:18px;">🔥 ×${activeRound.streak}</span>` : ''}
+              <span class="badge num-strong" style="background:#fff; font-size:19px;">${activeRound.mode === 'speed' ? `النقاط: ${activeRound.correct}` : `${activeRound.idx + 1} من ${activeRound.questions.length}`}</span>
+            </div>
+
+            ${activeRound.mode === 'battle' ? `
+              <div class="card" style="padding:12px 14px; display:flex; justify-content:space-between; align-items:center; font-weight:900;">
+                <span class="num-strong" style="color:var(--green-dark); font-size:20px;">أنت: ${activeRound.correct}</span>
+                <span style="font-size:16px;">⚔️ ضد ${activeRound.rivalName}</span>
+                <span class="num-strong" style="color:var(--orange-dark); font-size:20px;">${activeRound.rivalName}: ${activeRound.rivalScore}</span>
+              </div>
+            ` : ''}
+
+            ${q.visualMode === 'race' ? `
+              <div class="card" style="padding:12px;">
+                <div style="display:flex; justify-content:space-between; font-weight:900; margin-bottom:6px;">
+                  <span style="font-size:17px; color:var(--blue-dark);">🏎️ سباق السيارات</span>
+                  <span class="num-strong" style="font-size:20px; color:var(--green-dark);">${activeRound.carProgress} من ${activeRound.questions.length}</span>
+                </div>
+                <div class="race-track">
+                  <div class="race-car" style="left:${carPct}%">🏎️</div>
+                  <div class="race-flag">🏁</div>
+                </div>
+              </div>
+            ` : ''}
+
+            ${q.visualMode === 'tower' ? `
+              <div class="card tower-box" style="padding:12px 16px;">
+                <div>
+                  <div style="font-weight:900; font-size:19px; color:var(--blue-dark);">🏗️ ابنِ البرج</div>
+                  <div class="num-strong" style="font-size:20px; color:var(--green-dark);">${activeRound.towerBricks} طابق</div>
+                </div>
+                <div class="tower-stack">
+                  ${Array.from({ length: Math.min(8, activeRound.towerBricks) }, (_, i) => `<div class="brick" style="background:${brickColors[i % brickColors.length]}"></div>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="equation-box ${q.isGolden ? 'golden' : ''}">
+              ${q.isGolden ? '<div class="badge" style="background:#ffca28; margin-bottom:6px;">✨ سؤال ذهبي! نجوم مضاعفة ×٣ ✨</div>' : ''}
+              <div class="equation-text">${q.t} × ${q.m} = ؟</div>
+            </div>
+
+            <div class="timer-wrap">
+              <span>⏱️</span>
+              <div class="timer-track"><div class="timer-fill" style="width:${pct}%; background:${timerColor}"></div></div>
+              <b>${activeRound.timeLeft}ث</b>
+            </div>
+
+            ${activeRound.feedback ? `<div class="feedback-banner" style="background:${activeRound.feedback.ok ? 'var(--green)' : 'var(--red)'}">${activeRound.feedback.text}</div>` : ''}
+
+            ${q.visualMode === 'balloon' ? `
+              <div class="balloon-stage">
+                ${q.options.map((opt, i) => {
+                  const bColors = ['#ef5350','#29b6f6','#ffb300','#66bb6a'];
+                  return `
+                    <div class="balloon-wrap" data-opt="${opt}">
+                      <div class="balloon-body" style="background:${bColors[i % 4]}">${opt}</div>
+                      <div class="balloon-string"></div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="answers-grid">
+                ${q.options.map((opt, i) => {
+                  const cls = ['btn-blue','btn-orange','btn-green','btn-purple'][i % 4];
+                  return `<button class="btn-3d ${cls} answer-btn" data-opt="${opt}">${opt}</button>`;
+                }).join('')}
+              </div>
+            `}
+          `;
+          document.querySelectorAll('[data-opt]').forEach(b => {
+            b.onclick = () => submitAnswer(Number(b.dataset.opt));
+          });
+        }
+        else if (route === 'learn') {
+          el.innerHTML = `
+            <div class="card">
+              <div style="font-weight:900; font-size:clamp(21px, 5.4vw, 25px); color:var(--blue-dark); margin-bottom:10px;">وضع التعلم بدون وقت</div>
+              <div style="display:flex; gap:8px; overflow-x:auto;">
+                ${Array.from({ length: 12 }, (_, i) => i + 1).map(t => `<button class="btn-3d ${learnTable === t ? 'btn-green' : 'btn-blue'}" style="min-height:48px; padding:6px 14px; font-size:16px; white-space:nowrap;" data-lt="${t}">جدول ${t}</button>`).join('')}
+              </div>
+            </div>
+            ${Array.from({ length: 12 }, (_, i) => i + 1).map(m => {
+              const phrase = `${numToAr(learnTable)} في ${numToAr(m)} يساوي ${numToAr(learnTable * m)}`;
+              return `
+                <div class="card" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; padding:16px;" data-speak="${phrase}">
+                  <b class="num-strong" style="direction:ltr; unicode-bidi:isolate; font-size:26px; color:var(--blue-dark)">${learnTable} × ${m} = ${learnTable * m}</b>
+                  <span style="font-size:16px; font-weight:700; color:var(--slate)">${phrase}</span>
+                  <span style="font-size:22px;">🔊</span>
+                </div>
+              `;
+            }).join('')}
+          `;
+          document.querySelectorAll('[data-lt]').forEach(b => {
+            b.onclick = () => { learnTable = Number(b.dataset.lt); render(); };
+          });
+          document.querySelectorAll('[data-speak]').forEach(r => {
+            r.onclick = () => speakArabic(r.dataset.speak);
+          });
+        }
+        else if (route === 'wheel') {
+          const canSpin = state.lastWheelDay !== todayDay();
+          el.innerHTML = `
+            <div class="card" style="text-align:center;">
+              <h2 style="margin-top:0; font-size:clamp(24px, 6vw, 28px); font-weight:900; color:var(--blue-dark)">🎡 عجلة الحظ اليومية</h2>
+              <p style="font-size:18px; font-weight:700;">${canSpin ? 'لف العجلة لتربح نجوماً أو هدية!' : 'حصلت على هديتك اليوم!'}</p>
+              <div id="wheel-disc" style="width:220px; height:220px; border-radius:50%; margin:12px auto; border:8px solid #fff; box-shadow:0 8px 20px rgba(0,0,0,0.15); background:conic-gradient(#ff7043 0 45deg, #0288d1 45deg 90deg, #2ec46c 90deg 135deg, #7e57c2 135deg 180deg, #ffd600 180deg 225deg, #e91e63 225deg 270deg, #00897b 270deg 315deg, #3949ab 315deg 360deg); display:flex; align-items:center; justify-content:center; transition:transform 2.5s cubic-bezier(.17,.67,.12,.99);">
+                <div style="width:54px; height:54px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:24px;">🎁</div>
+              </div>
+              <button class="btn-3d ${canSpin ? 'btn-orange' : 'btn-disabled'}" style="width:100%;" id="btn-spin" ${canSpin ? '' : 'disabled'}>${canSpin ? 'لف العجلة الآن!' : 'تم الاستخدام اليوم ✓'}</button>
+            </div>
+          `;
+          if (canSpin) {
+            document.getElementById('btn-spin').onclick = () => {
+              const disc = document.getElementById('wheel-disc');
+              disc.style.transform = `rotate(${1800 + Math.floor(Math.random() * 360)}deg)`;
+              document.getElementById('btn-spin').disabled = true;
+              setTimeout(() => {
+                const locked = CHARACTERS.find(c => !isCharUnlocked(c));
+                const rewards = [
+                  () => { state.stars += 25; return '25 نجمة ذهبية!'; },
+                  () => { state.bonusHearts = Math.min(2, state.bonusHearts + 1); return 'قلب إضافي للجولة القادمة!'; },
+                  () => { state.stars += 50; return '50 نجمة ذهبية!'; },
+                  () => { state.coins += 30; return '30 عملة لامعة!'; },
+                  () => { if (locked) { state.extraChars.push(locked.id); return `شخصية جديدة: ${locked.name}!`; } state.stars += 75; return '75 نجمة!'; }
+                ];
+                const msg = rewards[Math.floor(Math.random() * rewards.length)]();
+                state.lastWheelDay = todayDay();
+                saveState();
+                launchConfetti();
+                playNotes([523,659,784,1046]);
+                showModal('مبروك! 🎉', `ربحت: ${msg}`, 'رائع!', () => render());
+              }, 2600);
+            };
+          }
+        }
+        else if (route === 'leader') {
+          const rivals = [
+            ['سارة المتفوقة',1850],['عمر البطل',1420],['ليان الذكية',1100],['يوسف السريع',820],
+            ['نور النجمة',590],['حمزة الشجاع',380],['مريم المبدعة',240],['زيد المغامر',130],['جنى اللطيفة',60]
+          ];
+          const board = [...rivals.map(([n,s]) => ({n,s,me:false})), {n:'أنت (البطل)',s:state.stars,me:true}]
+            .sort((a,b) => b.s - a.s).slice(0, 10);
+          el.innerHTML = `
+            <div class="card" style="background:#fff8e1; border:2px solid #ffca28;">
+              <b style="font-size:21px;">🏆 لوحة الصدارة - أفضل 10</b>
+              <div style="color:var(--orange-dark); font-weight:800; font-size:16px; margin-top:4px;">أنت قريب من المركز الأول!</div>
+            </div>
+            ${board.map((r, i) => `
+              <div class="card" style="display:flex; justify-content:space-between; align-items:center; ${r.me ? 'border:2.5px solid var(--blue); background:#e0f7fa;' : ''}">
+                <div style="font-size:19px; font-weight:900;"><span class="num-strong" style="margin-left:6px;">${i + 1}.</span> ${r.n}</div>
+                <div class="num-strong" style="font-size:22px; color:var(--navy);">⭐ ${r.s}</div>
+              </div>
+            `).join('')}
+            <button class="btn-3d btn-orange" id="btn-l-share">📣 تحدي صديقك</button>
+          `;
+          document.getElementById('btn-l-share').onclick = shareChallenge;
+        }
+        else if (route === 'characters') {
+          el.innerHTML = CHARACTERS.map(c => {
+            const open = isCharUnlocked(c);
+            const active = state.selectedChar === c.id;
+            return `
+              <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <div style="font-size:44px;">${c.emoji}</div>
+                  <div><b style="font-size:20px;">${c.name}</b><div class="num-strong" style="font-size:16px; color:var(--slate)">${c.stars === 0 ? 'متاحة مجاناً' : `تفتح عند ${c.stars} ⭐`}</div></div>
+                </div>
+                ${active ? '<span class="badge" style="background:var(--green); color:#fff; font-size:16px;">مُختار ✓</span>'
+                  : (open ? `<button class="btn-3d btn-blue" style="min-height:50px; padding:8px 16px; font-size:18px;" data-pick="${c.id}">اختيار</button>`
+                    : `<span class="badge num-strong" style="background:#eceff1; font-size:17px;">🔒 ${c.stars}⭐</span>`)}
+              </div>
+            `;
+          }).join('');
+          document.querySelectorAll('[data-pick]').forEach(b => {
+            b.onclick = () => { state.selectedChar = b.dataset.pick; saveState(); render(); };
+          });
+        }
+        else if (route === 'cards') {
+          el.innerHTML = `
+            <div class="card" style="background:${cardsCount >= 12 ? '#fff8e1' : '#fff'}">
+              <b class="num-strong" style="font-size:21px;">${cardsCount >= 12 ? '👑 لقب: بطل كل الجداول!' : `🃏 بطاقات الجداول (${cardsCount} من 12)`}</b>
+            </div>
+            <div class="grid-3">
+              ${Array.from({ length: 12 }, (_, i) => i + 1).map(t => {
+                const ok = state.tableStats[t]?.card;
+                return `<div class="card" style="text-align:center; padding:14px 8px; background:${ok ? '#fff8e1' : '#eceff1'}"><div style="font-size:26px;">${ok ? '🃏' : '🔒'}</div><div class="num-strong" style="font-size:32px; color:var(--navy);">${t}</div><b style="font-size:15px;">بطاقة ${t}</b></div>`;
+              }).join('')}
+            </div>
+          `;
+        }
+        else if (route === 'parents') {
+          const mins = Math.max(state.totalAnswered > 0 ? 1 : 0, Math.floor(state.playSeconds / 60));
+          const statsList = Object.entries(state.tableStats).map(([t, s]) => ({ t: Number(t), ...s, acc: s.attempts ? Math.round((s.correct / s.attempts) * 100) : 0 }));
+          const mastered = statsList.filter(x => x.acc >= 80).sort((a,b) => b.correct - a.correct)[0];
+          const weak = statsList.filter(x => x.acc < 75).sort((a,b) => a.acc - b.acc)[0];
+          el.innerHTML = `
+            <div class="card">
+              <h3 style="margin-top:0; font-size:23px; font-weight:900; color:var(--purple-dark)">📊 تقرير الآباء</h3>
+              <p class="num-strong" style="font-weight:800; font-size:18px;">ابنك لعب ${mins} دقيقة${mastered ? `، أتقن جدول ${mastered.t}` : ''}${weak ? `، ويحتاج مساعدة في جدول ${weak.t}` : ''}.</p>
+            </div>
+            ${Array.from({ length: 12 }, (_, i) => i + 1).map(t => {
+              const s = state.tableStats[t];
+              const acc = s && s.attempts ? Math.round((s.correct / s.attempts) * 100) : 0;
+              return `
+                <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                  <div><b class="num-strong" style="font-size:20px;">جدول ${t}</b><div class="num-strong" style="font-size:16px; color:var(--slate)">${s && s.attempts ? `${acc}٪ (${s.attempts})` : 'لم يُلعب'}</div></div>
+                  <button class="btn-3d btn-blue" style="min-height:50px; padding:8px 16px; font-size:17px;" data-pt="${t}">تدريب</button>
+                </div>
+              `;
+            }).join('')}
+          `;
+          document.querySelectorAll('[data-pt]').forEach(b => {
+            b.onclick = () => startRound(Number(b.dataset.pt), 'mixed');
+          });
+        }
+        else if (route === 'privacy') {
+          el.innerHTML = `
+            <div class="card">
+              <h2>سياسة الخصوصية</h2>
+              <p>نحترم خصوصية مستخدمينا وأطفالهم. يتم حفظ تقدم اللعب والنجوم والإنجازات محلياً على جهاز المستخدم فقط باستخدام ملفات التخزين المحلية لحفظ بيانات اللعبة.</p>
+              <p>لا نطلب أي معلومات شخصية غير ضرورية، والتطبيق مجاني 100% وخالٍ تماماً من الإعلانات أو عمليات الشراء.</p>
+              <p>هذا التطبيق مخصص للتعلم والترفيه الآمن للأطفال.</p>
+              <button class="btn-3d btn-blue" style="width:100%" id="info-back">العودة</button>
+            </div>
+          `;
+          document.getElementById('info-back').onclick = goBack;
+        }
+        else if (route === 'about') {
+          el.innerHTML = `
+            <div class="card">
+              <h2>من نحن</h2>
+              <p>«بطل جدول الضرب - تحدي الأبطال» لعبة تعليمية تفاعلية تهدف إلى مساعدة الأطفال على تعلم جداول الضرب بطريقة ممتعة ومسلية، من خلال التحديات والألعاب والمكافآت.</p>
+              <button class="btn-3d btn-blue" style="width:100%" id="info-back">العودة</button>
+            </div>
+          `;
+          document.getElementById('info-back').onclick = goBack;
+        }
+        else if (route === 'contact') {
+          el.innerHTML = `
+            <div class="card">
+              <h2>اتصل بنا</h2>
+              <p>يستطيع المستخدم إرسال ملاحظاته واقتراحاته لتطوير اللعبة من خلال وسائل التواصل أو صفحة التطبيق التي يحددها صاحب التطبيق مستقبلاً.</p>
+              <button class="btn-3d btn-blue" style="width:100%" id="info-back">العودة</button>
+            </div>
+          `;
+          document.getElementById('info-back').onclick = goBack;
+        }
+      }
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+        });
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
