@@ -70,6 +70,7 @@ import com.example.game.QuestionGenerator
 import com.example.model.PlayerProgress
 import com.example.model.WheelReward
 import com.example.ui.components.ConfettiBurstOverlay
+import com.example.ui.components.DirectLinkExploreButton
 import com.example.ui.components.TactileCartoonButton
 import com.example.ui.theme.BerryPurple
 import com.example.ui.theme.BerryPurpleDark
@@ -743,6 +744,14 @@ fun ParentsReportScreen(
                             }
                         }
                     }
+                }
+
+                item {
+                    DirectLinkExploreButton(testTag = "parents_explore_ad_button")
+                }
+
+                item {
+                    Spacer(modifier = Modifier.height(6.dp))
                 }
             }
         }

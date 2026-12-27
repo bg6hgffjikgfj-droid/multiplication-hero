@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -59,6 +61,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -79,6 +82,8 @@ import com.example.model.HeroCharacter
 import com.example.ui.theme.CairoFontFamily
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.DeepNavy
+import com.example.ui.theme.ExploreTeal
+import com.example.ui.theme.ExploreTealDark
 import com.example.ui.theme.GoldShimmer
 import com.example.ui.theme.HeartRed
 import com.example.ui.theme.HeroBlue
@@ -653,6 +658,70 @@ fun ConfettiBurstOverlay(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+const val DIRECT_LINK_AD_URL = "https://motionless-bus.com/LrmKb0"
+
+@Composable
+fun DirectLinkExploreButton(
+    modifier: Modifier = Modifier,
+    testTag: String = "direct_link_explore_button"
+) {
+    val context = LocalContext.current
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .minimumInteractiveComponentSize()
+            .height(62.dp)
+            .shadow(5.dp, RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(24.dp))
+            .background(ExploreTealDark)
+            .clickable {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(DIRECT_LINK_AD_URL)).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                runCatching { context.startActivity(intent) }
+            }
+            .testTag(testTag)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = 5.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(ExploreTeal)
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "استكشف الآن ✨",
+                    color = Color.White,
+                    fontFamily = CairoFontFamily,
+                    fontSize = 19.sp,
+                    lineHeight = 23.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = "إعلان",
+                    color = Color.White.copy(alpha = 0.92f),
+                    fontFamily = CairoFontFamily,
+                    fontSize = 12.sp,
+                    lineHeight = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }

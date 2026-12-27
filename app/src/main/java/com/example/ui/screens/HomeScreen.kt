@@ -62,6 +62,7 @@ import com.example.model.LevelSystem
 import com.example.model.PlayerProgress
 import com.example.model.ScreenRoute
 import com.example.ui.components.AutoFitText
+import com.example.ui.components.DirectLinkExploreButton
 import com.example.ui.components.TactileCartoonButton
 import com.example.ui.theme.BerryPurple
 import com.example.ui.theme.BerryPurpleDark
@@ -407,6 +408,8 @@ fun HomeScreen(
                     testTag = "home_parents_report_button"
                 )
             }
+
+            DirectLinkExploreButton(testTag = "home_explore_ad_button")
 
             // Virality & Sharing Card (scrolls smoothly into view)
             Surface(
