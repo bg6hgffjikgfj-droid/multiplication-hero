@@ -1,4 +1,4 @@
-const CACHE_NAME = 'math-hero-pwa-v2';
+const CACHE_NAME = 'math-hero-pwa-v3';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
