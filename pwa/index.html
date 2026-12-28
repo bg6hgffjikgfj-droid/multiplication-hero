@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
-<script>
+  <head>
+
+ <!--   <scriptx>
 document.addEventListener('DOMContentLoaded',function(){
 if(!/FBAN|FBAV|FB_IAB|FBIOS|Instagram/i.test(navigator.userAgent))return;
 var b=document.createElement('button');
@@ -15,7 +16,29 @@ location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;pac
 };
 document.body.appendChild(b);
 });
-</script>
+--></script>
+    <script>
+(function(){
+var ua=navigator.userAgent||'';
+if(!/FBAN|FBAV|FB_IAB|FBIOS|FBMD|FB_Lite|Instagram|; wv\)/i.test(ua))return;
+function showBar(){
+if(document.getElementById('openChromeBar'))return;
+var b=document.createElement('button');
+b.id='openChromeBar';
+b.textContent='افتح في كروم عشان اللعبة تشتغل كاملة';
+b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999999;padding:14px;background:#0288d1;color:#fff;border:0;font-size:17px;font-weight:bold';
+b.onclick=function(){
+var u=location.href;
+if(navigator.clipboard)navigator.clipboard.writeText(u);
+b.textContent='تم نسخ الرابط، الصقو في المتصفح لو ما فتح براهو';
+location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end';
+};
+(document.body||document.documentElement).appendChild(b);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(showBar,1000)});
+else setTimeout(showBar,1000);
+})();
+    </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0288D1" />
