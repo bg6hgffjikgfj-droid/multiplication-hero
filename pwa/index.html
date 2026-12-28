@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+if(!/FBAN|FBAV|FB_IAB|FBIOS|Instagram/i.test(navigator.userAgent))return;
+var b=document.createElement('button');
+b.textContent='افتح في المتصفح عشان اللعبة تشتغل كاملة';
+b.style.cssText='position:fixed;top:10px;right:10px;left:10px;z-index:99999;padding:14px;border:0;border-radius:14px;background:#ff9800;color:#fff;font-size:17px;font-weight:800';
+b.onclick=function(){
+var u=location.href;
+if(navigator.clipboard)navigator.clipboard.writeText(u);
+b.textContent='تم نسخ الرابط، الصقو في المتصفح';
+location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';
+};
+document.body.appendChild(b);
+});
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0288D1" />
